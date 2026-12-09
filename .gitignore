@@ -1,0 +1,76 @@
+# Python virtual environments
+ai_assistant/
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE configuration
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+
+# Data files
+data/
+parquet_data/
+*.parquet
+*.csv
+*.xlsx
+*.arrow
+
+# DuckDB
+*.duckdb
+*.duckdb.wal
+duckdb_temp/
+
+# Logs
+logs/
+*.log
+
+# ML models
+models/
+*.joblib
+*.pkl
+*.onnx
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Vector databases
+vector_store/
+chroma_db/
+*.faiss
+
+# Ollama models
+.ollama/
+
+# Confidential metadata
+metadata/schema.json
+metadata/business_rules.json
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Airflow
+airflow.db
+airflow_home/
+
+# Jupyter
+.ipynb_checkpoints/
