@@ -4,12 +4,19 @@ from pathlib import Path
 # Update this path to your existing Parquet directory
 PARQUET_DIR = Path("/Users/abcom/Downloads/my_work/CP data Duck DB/full_replica_data")
 
-con = duckdb.connect()
+
+con = duckdb.connect(
+    config={
+        "autoinstall_known_extensions": "false",
+        "autoload_known_extensions": "false",
+        "allow_unsigned_extensions": "false"
+    }
+)
 
 con.execute("SET memory_limit = '4GB'")
 con.execute("SET threads = 4")
 con.execute("SET temp_directory = './duckdb_temp'")
-
+con.execute("SET preserve_insertion_order = false")
 
 def register_tables():
 

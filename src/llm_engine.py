@@ -30,6 +30,8 @@ def generate_sql(question):
 
     schemas, business_rules = load_metadata()
 
+    allowed_tables = list(schemas.keys())
+
     system_prompt = f"""
 You are an expert DuckDB SQL developer.
 
@@ -43,6 +45,46 @@ DATABASE SCHEMA:
 
 BUSINESS RULES:
 {json.dumps(business_rules, separators=(',', ':'))}
+
+AVAILABLE PHYSICAL TABLES:
+{json.dumps(allowed_tables)}
+
+STRICT TABLE RULES:
+- Use only the exact physical table names listed above.
+- Never shorten or rename physical table names.
+- Never use generic table names such as surveys,
+  family_details, loan_details or migrated_details.
+- SQL aliases are permitted, but the underlying
+  physical table names must match the schema.
+- Always double-quote physical table names.
+- If a required table or column does not exist,
+  return an empty SQL string and explain why.
+  
+GEOGRAPHICAL ANALYSIS RULES:
+
+- Follow the relationships defined in business rules.
+- District, assembly and booth attributes are
+  available in the geographical mapping table.
+- Use the specified joining keys.
+- Follow semantic_mappings to identify the correct
+  physical columns.
+- Use sql_examples as reference examples.
+- Do not copy an example blindly if the user's
+  question is different.
+- Only join tables required to answer the question.
+- Always qualify columns with table aliases
+  when joining multiple tables.
+  
+PHYSICAL COLUMN RULES:
+
+- Physical column names may contain spelling mistakes.
+- Never correct the spelling of a physical column name.
+- Use the exact column names supplied in the schema.
+- Use semantic_mappings to translate business terms
+  into physical column names.
+- You may use readable aliases for output columns.
+- Verify every column against the corresponding
+  table schema before returning SQL.
 
 INSTRUCTIONS:
 
@@ -109,3 +151,100 @@ Return JSON with the following fields:
     )
 
     return result
+
+##### sql correction #####
+def correct_sql(question, failed_sql, error):
+
+    schemas, business_rules = load_metadata()
+
+    prompt = f"""
+You are an expert DuckDB SQL developer.
+
+Correct the failed SQL query.
+
+DATABASE SCHEMA:
+{json.dumps(schemas, separators=(',', ':'))}
+
+BUSINESS RULES:
+{json.dumps(business_rules, separators=(',', ':'))}
+
+ORIGINAL QUESTION:
+{question}
+
+FAILED SQL:
+{failed_sql}
+
+DATABASE ERROR:
+{error}
+
+AVAILABLE PHYSICAL TABLES:
+{json.dumps(allowed_tables)}
+
+STRICT TABLE RULES:
+- Use only the exact physical table names listed above.
+- Never shorten or rename physical table names.
+- Never use generic table names such as surveys,
+  family_details, loan_details or migrated_details.
+- SQL aliases are permitted, but the underlying
+  physical table names must match the schema.
+- Always double-quote physical table names.
+- If a required table or column does not exist,
+  return an empty SQL string and explain why.
+  
+GEOGRAPHICAL ANALYSIS RULES:
+
+- Follow the relationships defined in business rules.
+- District, assembly and booth attributes are
+  available in the geographical mapping table.
+- Use the specified joining keys.
+- Follow semantic_mappings to identify the correct
+  physical columns.
+- Use sql_examples as reference examples.
+- Do not copy an example blindly if the user's
+  question is different.
+- Only join tables required to answer the question.
+- Always qualify columns with table aliases
+  when joining multiple tables.
+
+PHYSICAL COLUMN RULES:
+
+- Physical column names may contain spelling mistakes.
+- Never correct the spelling of a physical column name.
+- Use the exact column names supplied in the schema.
+- Use semantic_mappings to translate business terms
+  into physical column names.
+- You may use readable aliases for output columns.
+- Verify every column against the corresponding
+  table schema before returning SQL.
+
+INSTRUCTIONS:
+- Correct the SQL using the supplied schema.
+- Preserve the original question's meaning.
+- Use only available tables and columns.
+- Generate only a SELECT query.
+- Do not use external files or table functions.
+- Do not use CTEs or subqueries.
+- Return an empty SQL string if correction is impossible.
+"""
+
+    response = ollama.chat(
+        model=MODEL_NAME,
+        messages=[
+            {
+                "role": "system",
+                "content": prompt
+            }
+        ],
+        format=SQLResponse.model_json_schema(),
+        options={
+            "temperature": 0,
+            "num_ctx": 8192,
+            "num_predict": 1024
+        }
+    )
+
+    result = SQLResponse.model_validate_json(
+        response["message"]["content"]
+    )
+
+    return result.model_dump()

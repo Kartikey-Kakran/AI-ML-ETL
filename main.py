@@ -69,70 +69,188 @@
 #
 #         print(f"Error: {e}")
 
+#
+# from src.database import (
+#     register_tables,
+#     get_tables
+# )
+#
+# from src.llm_engine import generate_sql
+# from src.sql_validator import validate_sql
+#
+#
+# register_tables()
+#
+# allowed_tables = get_tables()["name"].tolist()
+#
+# print("Available tables:", allowed_tables)
+#
+# while True:
+#
+#     question = input("\nAsk your data: ").strip()
+#
+#     if question.lower() in ["exit", "quit"]:
+#         break
+#
+#     if not question:
+#         continue
+#
+#     try:
+#
+#         result = generate_sql(question)
+#
+#         print("\nGenerated SQL:")
+#         print(result["sql"])
+#
+#         print("\nExplanation:")
+#         print(result["explanation"])
+#
+#         validated_sql = validate_sql(
+#             result["sql"],
+#             allowed_tables
+#         )
+#
+#         print("\nValidation: PASSED")
+#
+#         print("\nValidated SQL:")
+#         print(validated_sql)
+#
+#         print("\nPerformance:")
+#
+#         print(
+#             "Generation time:",
+#             result["generation_time"],
+#             "seconds"
+#         )
+#
+#         print(
+#             "Input tokens:",
+#             result["input_tokens"]
+#         )
+#
+#         print(
+#             "Output tokens:",
+#             result["output_tokens"]
+#         )
+#
+#     except Exception as e:
+#
+#         print(f"\nError: {e}")
+
+
 
 from src.database import (
     register_tables,
     get_tables
 )
 
-from src.llm_engine import generate_sql
-from src.sql_validator import validate_sql
+from src.analytics_engine import analyze_question
+
+from src.insight_engine import generate_insights
 
 
-register_tables()
+def main():
 
-allowed_tables = get_tables()["name"].tolist()
+    register_tables()
 
-print("Available tables:", allowed_tables)
+    allowed_tables = get_tables()["name"].tolist()
 
-while True:
+    print("\nAI Powered Data Analytics Assistant")
 
-    question = input("\nAsk your data: ").strip()
+    print("\nAvailable tables:")
+    print(allowed_tables)
 
-    if question.lower() in ["exit", "quit"]:
-        break
+    while True:
 
-    if not question:
-        continue
+        question = input(
+            "\nAsk your data: "
+        ).strip()
 
-    try:
+        if question.lower() in ["exit", "quit"]:
+            break
 
-        result = generate_sql(question)
+        if not question:
+            continue
 
-        print("\nGenerated SQL:")
-        print(result["sql"])
+        try:
 
-        print("\nExplanation:")
-        print(result["explanation"])
+            result = analyze_question(
+                question,
+                allowed_tables
+            )
 
-        validated_sql = validate_sql(
-            result["sql"],
-            allowed_tables
-        )
+            print("\n" + "=" * 60)
+            print("GENERATED SQL")
+            print("=" * 60)
 
-        print("\nValidation: PASSED")
+            print(result["sql"])
 
-        print("\nValidated SQL:")
-        print(validated_sql)
+            print("\n" + "=" * 60)
+            print("QUERY RESULTS")
+            print("=" * 60)
 
-        print("\nPerformance:")
+            print(
+                result["data"]
+                .head(20)
+                .to_string(index=False)
+            )
 
-        print(
-            "Generation time:",
-            result["generation_time"],
-            "seconds"
-        )
+            print("\n" + "=" * 60)
+            print("PERFORMANCE")
+            print("=" * 60)
 
-        print(
-            "Input tokens:",
-            result["input_tokens"]
-        )
+            print(
+                "Execution time:",
+                result["execution_time"],
+                "seconds"
+            )
 
-        print(
-            "Output tokens:",
-            result["output_tokens"]
-        )
+            print(
+                "Total generation and execution time:",
+                result["total_time"],
+                "seconds"
+            )
 
-    except Exception as e:
+            print(
+                "Rows returned:",
+                result["rows_returned"]
+            )
 
-        print(f"\nError: {e}")
+            print(
+                "SQL retries:",
+                result["retry_count"]
+            )
+
+            print(
+                "Truncated:",
+                result["truncated"]
+            )
+
+            print("\n" + "=" * 60)
+            print("AI INSIGHTS")
+            print("=" * 60)
+
+            try:
+
+                insights = generate_insights(
+                    question,
+                    result
+                )
+
+                print(insights)
+
+            except Exception as e:
+
+                print(
+                    "Unable to generate insights:",
+                    e
+                )
+
+        except Exception as e:
+
+            print(f"\nError: {e}")
+
+
+if __name__ == "__main__":
+
+    main()
