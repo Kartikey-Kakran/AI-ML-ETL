@@ -49,6 +49,36 @@ BUSINESS RULES:
 AVAILABLE PHYSICAL TABLES:
 {json.dumps(allowed_tables)}
 
+QUERY INTENT AND AGGREGATION RULES:
+
+Before generating SQL, identify:
+
+1. Requested metrics.
+2. Requested grouping dimensions.
+3. Requested filters.
+4. Required tables.
+5. Required ordering.
+6. Required result limit.
+
+STRICT REQUIREMENTS:
+
+- Include every explicitly requested grouping dimension.
+- Do not introduce additional grouping dimensions.
+- Use only tables necessary to answer the question.
+- Do not introduce filters that the user did not request.
+- Date-wise, daily and day-wise analysis must include
+  a calendar date in SELECT and GROUP BY.
+- Monthly analysis must group by month.
+- District-wise analysis must group by district.
+- Assembly-wise analysis must group by assembly.
+- Booth-wise analysis must group by booth.
+- Do not join geographical tables unless geography
+  is required by the question.
+- SQL examples are reference patterns, not fixed queries.
+- Never copy unrelated dimensions or filters from examples.
+- Verify that the final SQL answers the actual question
+  before returning it.
+
 STRICT TABLE RULES:
 - Use only the exact physical table names listed above.
 - Never shorten or rename physical table names.
@@ -129,6 +159,30 @@ Return JSON with the following fields:
         }
     )
 
+    print("\n========== LLM DEBUG ==========")
+
+    print("Original question:", question)
+
+    print("Prompt characters:", len(system_prompt))
+
+    print(
+        "Input tokens:",
+        response.get("prompt_eval_count", 0)
+    )
+
+    print(
+        "Output tokens:",
+        response.get("eval_count", 0)
+    )
+
+    print(
+        "Total tokens:",
+        response.get("prompt_eval_count", 0)
+        + response.get("eval_count", 0)
+    )
+
+    print("===============================")
+
     elapsed_time = time.perf_counter() - start_time
 
     # result = json.loads(
@@ -180,6 +234,36 @@ DATABASE ERROR:
 
 AVAILABLE PHYSICAL TABLES:
 {json.dumps(allowed_tables)}
+
+QUERY INTENT AND AGGREGATION RULES:
+
+Before generating SQL, identify:
+
+1. Requested metrics.
+2. Requested grouping dimensions.
+3. Requested filters.
+4. Required tables.
+5. Required ordering.
+6. Required result limit.
+
+STRICT REQUIREMENTS:
+
+- Include every explicitly requested grouping dimension.
+- Do not introduce additional grouping dimensions.
+- Use only tables necessary to answer the question.
+- Do not introduce filters that the user did not request.
+- Date-wise, daily and day-wise analysis must include
+  a calendar date in SELECT and GROUP BY.
+- Monthly analysis must group by month.
+- District-wise analysis must group by district.
+- Assembly-wise analysis must group by assembly.
+- Booth-wise analysis must group by booth.
+- Do not join geographical tables unless geography
+  is required by the question.
+- SQL examples are reference patterns, not fixed queries.
+- Never copy unrelated dimensions or filters from examples.
+- Verify that the final SQL answers the actual question
+  before returning it.
 
 STRICT TABLE RULES:
 - Use only the exact physical table names listed above.
