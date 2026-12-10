@@ -156,6 +156,7 @@ Return JSON with the following fields:
 def correct_sql(question, failed_sql, error):
 
     schemas, business_rules = load_metadata()
+    allowed_tables = list(schemas.keys())
 
     prompt = f"""
 You are an expert DuckDB SQL developer.
