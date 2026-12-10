@@ -22,7 +22,84 @@ ALLOWED_FUNCTIONS = {
     "EXTRACT",
     "NULLIF",
     "CASE",
-    "IF"
+    "IF",
+"COUNT",
+    "SUM",
+    "AVG",
+    "MIN",
+    "MAX",
+    "MEDIAN",
+    "STDDEV",
+    "STDDEV_POP",
+    "STDDEV_SAMP",
+    "VARIANCE",
+
+    # Date and time functions
+    "DATE",
+    "CURRENT_DATE",
+    "CURRENT_TIMESTAMP",
+    "DATE_TRUNC",
+    "DATE_PART",
+    "DATE_DIFF",
+    "DATE_ADD",
+    "DATE_SUB",
+    "DATEDIFF",
+    "EXTRACT",
+    "YEAR",
+    "MONTH",
+    "DAY",
+    "HOUR",
+    "MINUTE",
+    "SECOND",
+    "STRFTIME",
+    "STRPTIME",
+    "TRY_STRPTIME",
+    "TIME_TO_STR",
+    "STR_TO_TIME",
+    "TIMESTAMP_TRUNC",
+    "TIMESTAMP_DIFF",
+    "TIMESTAMP_ADD",
+    "TIMESTAMP_SUB",
+    "TS_OR_DS_TO_DATE",
+
+    # Mathematical functions
+    "ROUND",
+    "ABS",
+    "CEIL",
+    "FLOOR",
+    "POWER",
+    "SQRT",
+
+    # String functions
+    "LOWER",
+    "UPPER",
+    "TRIM",
+    "LTRIM",
+    "RTRIM",
+    "LENGTH",
+    "SUBSTRING",
+    "CONCAT",
+    "REPLACE",
+
+    # Null handling
+    "COALESCE",
+    "NULLIF",
+    "IFNULL",
+
+    # Type conversion
+    "CAST",
+    "TRY_CAST",
+
+    # Conditional expressions
+    "CASE",
+    "IF",
+    "GREATEST",
+    "LEAST",
+
+    # Logical expressions
+    "AND",
+    "OR",
+    "NOT"
 }
 
 
@@ -101,16 +178,28 @@ def validate_sql(sql, allowed_tables):
             )
 
     # Validate functions
+    # Validate SQL functions
+
     for function in query.find_all(exp.Func):
 
-        if isinstance(function, exp.Anonymous):
-            name = function.name.upper()
-        else:
-            name = function.sql_name().upper()
+        # Logical operators are not external functions
+        if isinstance(
+                function,
+                (exp.And, exp.Or, exp.Not)
+        ):
+            continue
 
-        if name not in ALLOWED_FUNCTIONS:
+        if isinstance(function, exp.Anonymous):
+
+            function_name = function.name.upper()
+
+        else:
+
+            function_name = function.sql_name().upper()
+
+        if function_name not in ALLOWED_FUNCTIONS:
             raise ValueError(
-                f"Function not allowed: {name}"
+                f"Function not allowed: {function_name}"
             )
 
     return query.sql(dialect="duckdb")
