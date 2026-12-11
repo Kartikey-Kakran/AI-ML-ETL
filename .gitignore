@@ -74,3 +74,11 @@ airflow_home/
 
 # Jupyter
 .ipynb_checkpoints/
+
+
+test_metrics.py
+tests/sqlglot_testing.py
+tests/test1111.py
+tests/test_intent_accuracy.py
+tests/test_intent_enigne.py
+tests/test_visualization.py

@@ -1,0 +1,52 @@
+{
+    "survey_summary": {
+        "name": "Survey Summary",
+        "category": "collection",
+        "description": "Total surveys, valid surveys and valid percentage",
+        "query_file": "collection/survey_summary.sql",
+        "required_tables": [
+            "survey_data_CP_2026_rep_all"
+        ],
+        "parameters": [],
+        "output_type": "kpi"
+    },
+
+    "daily_counts": {
+        "name": "Daily Survey Counts",
+        "category": "collection",
+        "description": "Date-wise total and valid survey counts",
+        "query_file": "collection/daily_counts.sql",
+        "required_tables": [
+            "survey_data_CP_2026_rep_all"
+        ],
+        "parameters": [],
+        "output_type": "table"
+    },
+
+    "hourly_counts": {
+        "name": "Hourly Survey Counts",
+        "category": "collection",
+        "description": "Hourly survey counts for a selected date",
+        "query_file": "collection/hourly_counts.sql",
+        "required_tables": [
+            "survey_data_CP_2026_rep_all"
+        ],
+        "parameters": [
+            "survey_date"
+        ],
+        "output_type": "chart"
+    },
+
+    "district_coverage": {
+        "name": "District Coverage",
+        "category": "coverage",
+        "description": "District-wise total and valid survey counts",
+        "query_file": "coverage/district_coverage.sql",
+        "required_tables": [
+            "survey_data_CP_2026_rep_all",
+            "booth_mapping"
+        ],
+        "parameters": [],
+        "output_type": "table"
+    }
+}

@@ -26,3 +26,28 @@ MAX_SUMMARY_ROWS = 30
 # Metadata
 SCHEMA_PATH = BASE_DIR / "metadata" / "schema.json"
 RULES_PATH = BASE_DIR / "metadata" / "business_rules.json"
+
+# ============================================================
+# INTENT EXTRACTION CONFIGURATION
+# ============================================================
+
+INTENT_MODEL_NAME = MODEL_NAME
+
+INTENT_TEMPERATURE = 0
+
+INTENT_CONTEXT_WINDOW = 4096
+
+INTENT_MAX_OUTPUT_TOKENS = 1024
+
+
+# ============================================================
+# METRIC ENGINE CONFIGURATION
+# ============================================================
+
+QUERY_DIR = BASE_DIR / "queries"
+
+METRIC_REGISTRY_PATH = (
+    BASE_DIR / "metadata" / "metric_registry.json"
+)
+
+DASHBOARD_REFRESH_SECONDS = 30
